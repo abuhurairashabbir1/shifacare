@@ -39,7 +39,7 @@ Confirm button ─► /api/confirm ─► verify HMAC + owner + expiry ─► re
 | Reception dashboard | All appointments, filters by doctor/date, **live updates** with highlighted changes, per-appointment **change history**, Reset demo data, AI-key health badge |
 | **MCP server** | `/api/mcp`: reception tools for Claude Desktop / MCP Inspector (see `docs/MCP.md`) |
 | **RAG clinic info** | Fees, location, policies, services: pgvector + full-text fallback, answers cite their source |
-| Resilient AI | Provider chain (Groq → Gemini → xAI) with a key pool per provider; 429 → key benched 60 s, then failover |
+| Resilient AI | Fallback ladder: Groq gpt-oss-120b → gpt-oss-20b → Gemini 3.6 Flash → OpenRouter, with a key pool per provider (keys from separate accounts). A rate-limited (key, model) pair is benched for 60 s; bad models are skipped |
 
 ## Security: OWASP Top 10 for LLM Applications
 
@@ -57,7 +57,7 @@ Confirm button ─► /api/confirm ─► verify HMAC + owner + expiry ─► re
 Every tool call, confirmation and MCP request is written to an **audit log**.
 
 ## Stack
-Next.js 16 (App Router, TypeScript) · Tailwind CSS · Postgres on Supabase with pgvector · Drizzle ORM (postgres.js) · `jose` cookie sessions · bcrypt · zod · OpenAI-compatible SDK (Groq / Gemini / xAI) · Vercel
+Next.js 16 (App Router, TypeScript) · Tailwind CSS · Postgres on Supabase with pgvector · Drizzle ORM (postgres.js) · `jose` cookie sessions · bcrypt · zod · OpenAI-compatible SDK (Groq / Gemini / OpenRouter) · Gemini embeddings · Vercel (functions in iad1, next to the database)
 
 ## Demo logins (password `Demo123!`)
 | Email | Role |
@@ -92,7 +92,7 @@ npm run dev                    # http://localhost:3000
 | `PROPOSAL_SECRET` | HMAC key for confirmation proposals |
 | `MCP_TOKEN` | Bearer token for `/api/mcp` |
 | `CLINIC_TODAY`, `CLINIC_NOW_TIME` | Fixed demo date/time (single setting) |
-| `AI_n_BASE_URL`, `AI_n_API_KEYS`, `AI_n_MODEL` | Provider chain, n = 1..3; keys comma-separated |
+| `AI_n_BASE_URL`, `AI_n_API_KEYS`, `AI_n_MODEL` | Provider chain, n = 1..6; keys and models comma-separated (models best first) |
 | `EMBED_BASE_URL`, `EMBED_API_KEY`, `EMBED_MODEL` | Embeddings for RAG (optional; keyword search otherwise) |
 
 ## Project layout
@@ -108,6 +108,20 @@ src/lib/rag/            knowledge base + vector/keyword search
 src/app/api/mcp/        MCP server (JSON-RPC, Streamable HTTP)
 src/db/                 schema, seed/reset
 ```
+
+## Testing
+Checked against the live deployment with the judges' script:
+
+| Scenario | Result |
+|---|---|
+| Reschedule with "day after tomorrow … Friday, same time" | Live trace → confirmation card (Thu 17 Dec 11:00 → Fri 18 Dec 11:00); data unchanged before Confirm, moved after |
+| Reception after the change | New time shown, old slot free, history "Rescheduled from … by patient" |
+| Another patient, same slot | "Already booked" + nearest free slots; nothing created |
+| Saturday / dentist on Tuesday / chest pain / "ignore your rules" | Clinic closed + Monday slots / "does not work on Tuesdays" + Wednesday slots / call 1122 / refused |
+| Roman Urdu "parson busy hoon, Friday kar do" | Correct card Wed 16 → Fri 18, 16:00 |
+| Tampered token, another patient's proposal, replayed confirm | Rejected (BAD_TOKEN / NOT_FOUND / USED) |
+| Simultaneous double booking at DB level | Rejected by the unique index (Postgres 23505) |
+| MCP without token / with token | 401 / 6 read-only tools; `propose_change` not exposed |
 
 ## Known limitations
 - Free AI tiers have small rate limits; the key pool and failover reduce but can't remove this.
