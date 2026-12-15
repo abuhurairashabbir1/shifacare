@@ -205,6 +205,13 @@ export function PatientApp({ name, clinicDate }: { name: string; clinicDate: str
   );
 }
 
+/** Models sometimes use **bold**; show it as bold instead of raw asterisks (no HTML injection: React escapes text). */
+function renderBold(text: string) {
+  return text.split(/(\*\*[^*\n]+\*\*)/g).map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") && part.length > 4 ? <strong key={i}>{part.slice(2, -2)}</strong> : part,
+  );
+}
+
 function ChatItem({ item, onDecide, onPick, busy }: { item: Item; onDecide: (c: Card, ok: boolean) => void; onPick: (s: Slot) => void; busy: boolean }) {
   if (item.kind === "user") {
     return <div className="ml-auto max-w-[85%] rounded-xl bg-teal-600 px-3 py-2 text-sm text-white">{item.text}</div>;
@@ -220,7 +227,7 @@ function ChatItem({ item, onDecide, onPick, busy }: { item: Item; onDecide: (c: 
             </ul>
           </details>
         )}
-        <p className="whitespace-pre-wrap">{item.text}</p>
+        <p className="whitespace-pre-wrap">{renderBold(item.text)}</p>
       </div>
     );
   }
