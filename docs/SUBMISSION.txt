@@ -1,0 +1,10 @@
+Team ID: _TEAM ID_
+Team name: _TEAM NAME_
+University: _UNIVERSITY_
+Members: _MEMBER 1_, _MEMBER 2_
+
+Live demo link: https://shifacares.vercel.app
+Demo video link: _GOOGLE DRIVE LINK (Anyone with the link - Viewer)_
+GitHub repository: https://github.com/abuhurairashabbir1/shifacare
+
+Demo logins: see README (password Demo123!)
