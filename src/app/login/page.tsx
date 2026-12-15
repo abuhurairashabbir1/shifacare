@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 const DEMO = [
@@ -12,7 +11,6 @@ const DEMO = [
 ];
 
 export default function LoginPage() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -30,8 +28,11 @@ export default function LoginPage() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Login failed.");
-      router.push("/");
-      router.refresh();
+      // Go straight to the role's screen with a full page load (fresh session
+      // cookie, no client-side redirect hop through "/").
+      const target = data.role === "RECEPTION" ? "/reception" : data.role === "DOCTOR" ? "/doctor" : "/patient";
+      window.location.assign(target);
+      return;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed.");
     } finally {

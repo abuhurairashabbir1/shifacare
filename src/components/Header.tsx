@@ -1,13 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 
 export function Header({ title, subtitle, clinicDate, children }: { title: string; subtitle?: string; clinicDate: string; children?: React.ReactNode }) {
-  const router = useRouter();
   async function logout() {
     await fetch("/api/logout", { method: "POST" });
-    router.push("/login");
-    router.refresh();
+    // Full page load on purpose: clears all client state after logout.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/login");
   }
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
