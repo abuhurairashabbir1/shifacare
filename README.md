@@ -21,9 +21,13 @@ Next.js (App Router, TypeScript) · Tailwind · Postgres (Neon/Supabase) via Dri
 | nadia@ / kashif@ / amna@shifacare.example | Doctors |
 
 ## Setup
+Secrets are shared through **Vercel**, never through git. One teammate adds every variable from `.env.example` in
+Vercel → Project → Settings → Environment Variables (tick Production, Preview and Development). Then everyone runs:
 ```bash
 npm install
-cp .env.example .env.local     # fill in DATABASE_URL, secrets and AI keys
+npm i -g vercel
+vercel link                    # once: pick the shifacare project
+vercel env pull .env.local     # writes the shared secrets locally (gitignored)
 npm run db:push                # create tables (incl. the double-booking unique index)
 npm run db:seed                # doctors, demo accounts, seed appointments
 npm run dev
