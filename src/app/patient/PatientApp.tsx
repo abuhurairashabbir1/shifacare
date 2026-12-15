@@ -51,7 +51,11 @@ export function PatientApp({ name, clinicDate }: { name: string; clinicDate: str
       );
   }, [loadAppts]);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [items, live]);
+  // Braces matter: scrollIntoView() returns a Promise in current Chrome, and an
+  // arrow-expression body would hand it to React as a "cleanup function" → crash.
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [items, live]);
 
   async function send(text: string) {
     if (!text.trim() || busy) return;
