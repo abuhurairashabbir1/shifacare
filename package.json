@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:push": "drizzle-kit push",
+    "db:push": "tsx scripts/extensions.ts && drizzle-kit push",
     "db:seed": "tsx scripts/seed.ts",
     "typecheck": "tsc --noEmit"
   },

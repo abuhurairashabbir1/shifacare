@@ -9,6 +9,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  vector,
 } from "drizzle-orm/pg-core";
 
 export const doctors = pgTable("doctors", {
@@ -96,6 +97,14 @@ export const auditLogs = pgTable("audit_logs", {
   args: jsonb("args"),
   resultCode: text("result_code"),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// RAG: clinic information chunks (needs `create extension vector`, done by db:push).
+export const knowledgeChunks = pgTable("knowledge_chunks", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  embedding: vector("embedding", { dimensions: 768 }),
 });
 
 // Shared 429-cooldown state for the AI key pool (keyed by a hash, never the key itself).

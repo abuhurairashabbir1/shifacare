@@ -1,0 +1,20 @@
+// Clinic information for RAG. ShifaCare is FICTIONAL (challenge scenario); this
+// content is demo data we wrote. Logistics and policy only, never medical advice.
+// Schedules/availability are NEVER answered from here; they come from the DB tools.
+export const KNOWLEDGE: { title: string; content: string }[] = [
+  { title: "Consultation fees", content: "Consultation fees (fees, charges, kitni fees): General Physician (Dr. Nadia Rehman) Rs 1,500. Dentist (Dr. Kashif Mir) consultation Rs 2,000; dental procedures are priced separately after the check-up. Paediatrician (Dr. Amna Farooq) Rs 1,800. Follow-up within 7 days with the same doctor is Rs 800." },
+  { title: "Payment methods", content: "Payment (pay, card, cash, JazzCash, Easypaisa): we accept cash, debit/credit cards, JazzCash and Easypaisa at the reception desk. Payment is taken at the visit, not when booking online." },
+  { title: "Clinic location and parking", content: "Location (address, kahan hai, directions, parking): ShifaCare Family Clinic, Islamabad (demo address: Ground Floor, Shifa Plaza, F-8 Markaz). Free parking is available in front of the plaza. The clinic is wheelchair accessible." },
+  { title: "Opening days and hours", content: "Opening hours (timings, timing, open, band, closed): the clinic is open Monday to Friday and closed on Saturday and Sunday. Each doctor has their own hours: Dr. Nadia Mon–Fri 10:00–13:00, Dr. Kashif Mon/Wed/Fri 15:00–18:00, Dr. Amna Tue/Thu 11:00–14:00. Appointments are 30 minutes." },
+  { title: "What to bring", content: "What to bring (documents, CNIC, reports): please bring your CNIC (or B-form for children), any previous prescriptions and test reports, and a list of medicines you currently take. For children, bring the vaccination card." },
+  { title: "Arrival time", content: "Arrival (when to come, early, late): please arrive 10 minutes before your appointment for registration. If you are more than 15 minutes late, the appointment may need to be moved to the next free slot." },
+  { title: "Cancellation and rescheduling policy", content: "Cancellation policy (cancel, reschedule, change appointment): you can cancel or move an appointment free of charge through this assistant at any time before the appointment. Please cancel if you cannot come so the slot can be given to another patient." },
+  { title: "Children's appointments", content: "Children (bacha, bachay, child, kid, baby): Dr. Amna Farooq is our paediatrician. A parent or guardian books under their own account and must come with the child." },
+  { title: "Dental services", content: "Dental services (teeth, daant, dentist, cleaning, filling): Dr. Kashif Mir offers dental check-ups, scaling and cleaning, fillings and tooth extractions. Treatment is planned after the first consultation." },
+  { title: "General physician services", content: "General physician (GP, fever check-up, general check-up): Dr. Nadia Rehman sees adults for general consultations and check-ups and refers to specialists when needed." },
+  { title: "Emergencies", content: "Emergency (emergency, urgent, chest pain, breathing): ShifaCare is not an emergency facility. In an emergency call 1122 or go to the nearest hospital emergency department immediately." },
+  { title: "Reports and lab tests", content: "Lab tests (test, report, blood test, lab): we do not have an in-house laboratory. The doctor will refer you to a partner lab; bring the reports to your follow-up appointment." },
+  { title: "Privacy", content: "Privacy (data, records, information): your appointments and messages are private. Staff only see what they need to manage bookings, and the assistant only ever shows you your own appointments." },
+  { title: "Contact reception", content: "Contact (phone, call, reception, help): for anything the assistant cannot help with, please speak to the reception desk at the clinic during opening hours." },
+  { title: "Languages", content: "Languages (Urdu, English, zubaan): our staff and this assistant understand English, Urdu and Roman Urdu." },
+];

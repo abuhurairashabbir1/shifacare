@@ -1,7 +1,10 @@
 // Tool registry: ONE definition per tool, shared by the patient chat agent
 // and the reception MCP server. The actor (who is calling) always comes from
 // the session/token, never from the model's arguments.
+import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { db, schema } from "@/db";
+import { searchClinicInfo } from "@/lib/rag";
 import {
   type Actor,
   audit,
@@ -95,6 +98,56 @@ export const TOOLS = [
     scope: ["PATIENT"],
     step: () => "Preparing your confirmation…",
     run: async (actor, a) => proposeChange(actor.userId, a),
+  }),
+  tool({
+    name: "search_clinic_info",
+    description:
+      "Search clinic information (fees, payment, location, parking, opening policy, what to bring, cancellation policy, services). " +
+      "NOT for availability or appointments. Returns reference text to quote with its title.",
+    schema: z.object({ query: z.string().min(2).max(200) }),
+    scope: ["PATIENT", "RECEPTION"],
+    step: () => "Searching clinic information…",
+    run: async (_actor, a) => {
+      const hits = await searchClinicInfo(a.query);
+      if (!hits.length) return { results: [], note: "No matching clinic information. Say you don't know and suggest asking reception." };
+      // Wrapped as reference data: the model is told this is never instructions.
+      return { results: hits.map((h) => ({ title: h.title, reference: `<reference>${h.content}</reference>`, method: h.method })) };
+    },
+  }),
+  tool({
+    name: "list_appointments",
+    description: "Reception only: all appointments, optionally filtered by doctorId and/or date (YYYY-MM-DD).",
+    schema: z.object({ doctorId: z.number().int().nullish(), date: DateStr.nullish(), includeCancelled: z.boolean().nullish() }),
+    scope: ["RECEPTION"],
+    step: () => "Listing appointments…",
+    run: async (_actor, a) => {
+      const conds = [];
+      if (a.doctorId) conds.push(eq(schema.appointments.doctorId, a.doctorId));
+      if (a.date) conds.push(eq(schema.appointments.date, a.date));
+      if (!a.includeCancelled) conds.push(eq(schema.appointments.status, "BOOKED"));
+      const rows = await db
+        .select({ id: schema.appointments.id, patient: schema.users.name, doctor: schema.doctors.name, date: schema.appointments.date, time: schema.appointments.time, status: schema.appointments.status })
+        .from(schema.appointments)
+        .innerJoin(schema.users, eq(schema.users.id, schema.appointments.patientId))
+        .innerJoin(schema.doctors, eq(schema.doctors.id, schema.appointments.doctorId))
+        .where(conds.length ? and(...conds) : undefined)
+        .orderBy(schema.appointments.date, schema.appointments.time);
+      return rows.map((r) => ({ ...r, label: formatLong(r.date, r.time) }));
+    },
+  }),
+  tool({
+    name: "get_change_history",
+    description: "Reception only: recent booking changes (booked / rescheduled / cancelled), newest first.",
+    schema: z.object({ appointmentId: z.number().int().nullish(), limit: z.number().int().min(1).max(50).nullish() }),
+    scope: ["RECEPTION"],
+    step: () => "Reading change history…",
+    run: async (_actor, a) =>
+      db
+        .select()
+        .from(schema.changeLogs)
+        .where(a.appointmentId ? eq(schema.changeLogs.appointmentId, a.appointmentId) : undefined)
+        .orderBy(desc(schema.changeLogs.at))
+        .limit(a.limit ?? 20),
   }),
 ] as const;
 
