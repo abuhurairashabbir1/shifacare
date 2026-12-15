@@ -14,16 +14,30 @@ function connectionString(): string {
   return url.toString();
 }
 
-// Reuse one connection across hot reloads in dev and warm serverless invocations.
-const globalForDb = globalThis as unknown as { pg?: ReturnType<typeof postgres> };
+type Db = ReturnType<typeof drizzle<typeof schema>>;
 
-const client =
-  globalForDb.pg ??
-  postgres(connectionString(), {
-    max: 5,
-    prepare: false, // required for Supabase / Neon transaction poolers
-  });
-if (process.env.NODE_ENV !== "production") globalForDb.pg = client;
+// LAZY: the connection is created on first query, not at import time, so
+// `next build` (which imports every route) never needs database env vars.
+// One client is reused across hot reloads and warm serverless invocations.
+const globalForDb = globalThis as unknown as { db?: Db };
 
-export const db = drizzle(client, { schema });
+function getDb(): Db {
+  if (!globalForDb.db) {
+    const client = postgres(connectionString(), {
+      max: 5,
+      prepare: false, // required for Supabase / Neon transaction poolers
+    });
+    globalForDb.db = drizzle(client, { schema });
+  }
+  return globalForDb.db;
+}
+
+export const db = new Proxy({} as Db, {
+  get(_target, prop) {
+    const real = getDb();
+    const value = Reflect.get(real, prop, real);
+    return typeof value === "function" ? value.bind(real) : value;
+  },
+});
+
 export { schema };
