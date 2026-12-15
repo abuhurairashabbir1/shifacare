@@ -1,6 +1,8 @@
 # ShifaCare — AI Clinic Booking Assistant
 
-**Infinity Hack '26** · Team: _TEAM NAME_ · Members: _MEMBER 1_, _MEMBER 2_
+**Infinity Hack '26** · Team: **Ghost Protocol** · COMSATS University Islamabad, Lahore Campus (CUI Lahore)
+
+**Members:** Abu Huraira (SP24-BAI-002) · Zohaib Khalid (SP24-BAI-049)
 
 - **Live demo:** https://shifacares.vercel.app
 - **Demo video:** _VIDEO LINK_

@@ -1,7 +1,7 @@
 Team ID: _TEAM ID_
-Team name: _TEAM NAME_
-University: _UNIVERSITY_
-Members: _MEMBER 1_, _MEMBER 2_
+Team name: Ghost Protocol
+University: COMSATS University Islamabad, Lahore Campus (CUI Lahore)
+Members: Abu Huraira (SP24-BAI-002), Zohaib Khalid (SP24-BAI-049)
 
 Live demo link: https://shifacares.vercel.app
 Demo video link: _GOOGLE DRIVE LINK (Anyone with the link - Viewer)_
