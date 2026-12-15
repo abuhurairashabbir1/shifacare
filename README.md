@@ -7,7 +7,7 @@
 **Members:** Abu Huraira Shabbir (SP24-BAI-002) · Zohaib Khalid (SP24-BAI-049)
 
 - **Live demo:** https://shifacares.vercel.app
-- **Demo video:** _VIDEO LINK_
+- **Demo video:** https://drive.google.com/drive/folders/1awK2l8NSbPUHBPfbNvuUXuj1o2A9yIiR?usp=drive_link
 - **Repository:** https://github.com/abuhurairashabbir1/shifacare
 
 A patient chats in plain English or Roman Urdu. An AI agent with **zero write access** checks the real schedule through backend tools and proposes a change. The patient confirms with a **signed, single-use proposal**, the backend saves it in a transaction guarded by the database, and reception sees the change **live**. The same tool layer powers an **MCP server** for the reception desk, and the assistant answers clinic questions with **RAG** and cites its sources.
