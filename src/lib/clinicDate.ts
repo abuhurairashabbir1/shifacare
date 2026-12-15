@@ -57,7 +57,7 @@ const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Frida
  */
 export function calendarTable(days = 14): string {
   const today = clinicToday();
-  const lines = [`- ${formatLong(today)} = TODAY (aaj)`];
+  const lines = [`- ${formatLong(today)} (${today}) = TODAY (aaj)`];
   for (let i = 1; i < days; i++) {
     const date = addDays(today, i);
     const dow = dayOfWeek(date);
