@@ -1,5 +1,7 @@
 # ShifaCare — AI Clinic Booking Assistant
 
+![Next.js](https://img.shields.io/badge/Next.js_16-black?logo=next.js) ![MCP](https://img.shields.io/badge/MCP-server-0f766e) ![RAG](https://img.shields.io/badge/RAG-pgvector-7c3aed) ![Postgres](https://img.shields.io/badge/Postgres-Supabase-3ecf8e?logo=supabase&logoColor=white) ![OWASP](https://img.shields.io/badge/OWASP-LLM_Top_10-dc2626) ![Vercel](https://img.shields.io/badge/deployed-Vercel-black?logo=vercel)
+
 **Infinity Hack '26** · Team: **Ghost Protocol** · COMSATS University Islamabad, Lahore Campus (CUI Lahore)
 
 **Members:** Abu Huraira Shabbir (SP24-BAI-002) · Zohaib Khalid (SP24-BAI-049)
@@ -9,6 +11,21 @@
 - **Repository:** https://github.com/abuhurairashabbir1/shifacare
 
 A patient chats in plain English or Roman Urdu. An AI agent with **zero write access** checks the real schedule through backend tools and proposes a change. The patient confirms with a **signed, single-use proposal**, the backend saves it in a transaction guarded by the database, and reception sees the change **live**. The same tool layer powers an **MCP server** for the reception desk, and the assistant answers clinic questions with **RAG** and cites its sources.
+
+## Highlights
+
+| | |
+|---|---|
+| 🤖 **Tool-using AI agent** | Understands English + Roman Urdu ("parson busy hoon, Friday kar do"), calls backend tools, shows each step live. **No write access:** it can only propose. |
+| ✅ **Signed confirmations** | Every change is an HMAC-signed, single-use proposal that expires in 5 minutes. Nothing changes until the patient presses Confirm. |
+| 🔒 **Database-enforced booking** | A Postgres partial unique index makes double booking impossible, even for simultaneous confirms. |
+| 🔌 **MCP server** | `/api/mcp` exposes the same validated, audited tool registry to Claude Desktop / MCP Inspector for the reception desk: 6 read-only tools behind a bearer token. [Setup →](docs/MCP.md) |
+| 📚 **RAG with sources** | Clinic questions ("Dentist ki fees kitni hai?") are answered from a knowledge base using **pgvector** embeddings (Gemini), with a full-text fallback; every answer cites its source. Schedules never come from RAG. |
+| 🛡️ **OWASP LLM Top 10** | Prompt injection, excessive agency, output handling and consumption limits addressed in code, plus an audit log of every action. |
+| ⚡ **Resilient AI** | Fallback ladder Groq → Gemini → OpenRouter with a key pool and rate-limit cooldown. |
+| 📋 **Live reception** | All appointments, filters, live highlighting of changes, per-appointment change history, Reset demo data. |
+
+**MCP vs RAG in one line:** MCP is *how our tools are exposed* to AI clients; RAG is *how clinic knowledge is retrieved* for answers.
 
 ## Architecture
 
