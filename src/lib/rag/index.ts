@@ -7,6 +7,9 @@ import { KNOWLEDGE } from "./knowledge";
 
 export const EMBED_DIM = 768;
 const MIN_SIMILARITY = 0.55;
+const STOPWORDS = new Set(
+  "the and for are was what whats where when which who how can could should would you your our with this that from have has about there their please tell know want need does into kya hai hain kaise kahan kab mein main mujhe aap".split(" "),
+);
 
 function embedClient() {
   const apiKey = process.env.EMBED_API_KEY;
@@ -51,12 +54,14 @@ export async function searchClinicInfo(query: string, k = 3): Promise<Retrieved[
       .where(sql`${schema.knowledgeChunks.embedding} is not null`)
       .orderBy(sql`${similarity} desc`)
       .limit(k);
-    const hits = rows.filter((r) => r.score >= MIN_SIMILARITY);
-    if (hits.length) return hits.map((r) => ({ ...r, score: Number(r.score), method: "vector" as const }));
+    // Embeddings worked: trust them. Nothing above the threshold = off-topic → no results.
+    return rows
+      .filter((r) => Number(r.score) >= MIN_SIMILARITY)
+      .map((r) => ({ ...r, score: Number(r.score), method: "vector" as const }));
   }
 
-  // Keyword fallback: OR of the query words, ranked by ts_rank.
-  const words = query.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [];
+  // Keyword fallback (only when embeddings are unavailable): OR of meaningful words, ranked by ts_rank.
+  const words = (query.toLowerCase().match(/[a-z0-9]{3,}/g) ?? []).filter((w) => !STOPWORDS.has(w));
   if (!words.length) return [];
   const tsq = words.join(" | ");
   const doc = sql`to_tsvector('simple', ${schema.knowledgeChunks.title} || ' ' || ${schema.knowledgeChunks.content})`;
